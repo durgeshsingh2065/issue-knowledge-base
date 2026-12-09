@@ -30,11 +30,9 @@ kb:
   # Leave the list empty (products: []) to make Product a free-text field instead.
   # Records whose product was later removed from this list keep their value and remain editable.
   products:
-    - SSP
-    - SEAS
-    - CCM
-    - CD
-    - DOC
+    - Web App
+    - Mobile App
+    - Java
     - Other
 
 logging:
