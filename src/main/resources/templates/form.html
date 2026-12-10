@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{layout :: nav}"></header>
+<main class="container narrow">
+
+    <h1 th:text="${title}">New issue</h1>
+
+    <form method="post" enctype="multipart/form-data" th:action="@{${action}}" th:object="${form}" class="form">
+
+        <div class="field">
+            <label for="product">Product <span class="required">*</span></label>
+            <select id="product" th:field="*{product}" required th:unless="${#lists.isEmpty(products)}">
+                <option th:each="p : ${products}" th:value="${p}" th:text="${p}">Product</option>
+            </select>
+            <input id="product" type="text" th:field="*{product}" maxlength="150" required
+                   th:if="${#lists.isEmpty(products)}">
+            <span class="error" th:if="${#fields.hasErrors('product')}" th:errors="*{product}">error</span>
+        </div>
+
+        <div class="field">
+            <label for="topic">Issue topic <span class="required">*</span></label>
+            <input id="topic" type="text" th:field="*{topic}" maxlength="300" required>
+            <span class="error" th:if="${#fields.hasErrors('topic')}" th:errors="*{topic}">error</span>
+        </div>
+
+        <div class="field">
+            <label for="description">Description / resolution <span class="required">*</span></label>
+            <div class="editor" data-preview-url="/issues/preview" th:attr="data-preview-url=@{/issues/preview}">
+                <div class="toolbar" role="toolbar" aria-label="Formatting">
+                    <button type="button" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+                    <button type="button" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+                    <button type="button" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+                    <button type="button" data-cmd="strike" title="Strikethrough"><s>S</s></button>
+                    <span class="sep"></span>
+                    <button type="button" data-cmd="h1" title="Heading">H1</button>
+                    <button type="button" data-cmd="h2" title="Sub-heading">H2</button>
+                    <span class="sep"></span>
+                    <button type="button" data-cmd="codeblock" title="Code block / stack trace">Code block</button>
+                    <button type="button" data-cmd="link" title="Link">Link</button>
+                    <span class="spacer"></span>
+                    <button type="button" data-cmd="preview" class="toggle" title="Show formatted preview">Preview</button>
+                </div>
+                <textarea id="description" th:field="*{description}" rows="14" required></textarea>
+                <div class="preview description" hidden></div>
+            </div>
+            <span class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">error</span>
+        </div>
+
+        <div class="field" th:if="${issue != null and !#lists.isEmpty(issue.attachments)}">
+            <label>Existing attachments <span class="muted">(tick to remove)</span></label>
+            <ul class="attachments">
+                <li th:each="a : ${issue.attachments}">
+                    <label class="inline">
+                        <input type="checkbox" name="removeAttachmentIds" th:value="${a.id()}">
+                        <span th:text="${a.fileName()}">file</span>
+                        <span class="muted" th:text="'(' + ${@fmt.size(a.size())} + ')'">(1 KB)</span>
+                    </label>
+                </li>
+            </ul>
+        </div>
+
+        <div class="field">
+            <label for="files">Add attachments</label>
+            <input id="files" type="file" name="files" multiple>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn" th:href="${issue != null} ? @{/issues/{id}(id=${issue.id})} : @{/}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

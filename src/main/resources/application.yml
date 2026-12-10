@@ -1,0 +1,42 @@
+server:
+  port: 8080
+  tomcat:
+    # Descriptions have no length limit; allow large form posts (also used by the editor preview).
+    max-http-form-post-size: 200MB
+
+spring:
+  application:
+    name: issue-knowledge-base
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 100MB
+  thymeleaf:
+    cache: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+kb:
+  # Folder holding issues/<id>.json and attachments/<id>/<attachmentId>. Relative paths resolve against the working directory.
+  data-dir: ./data
+  # Approximate length (characters) of the description snippet shown in search results.
+  snippet-length: 170
+  # Search results per page (1..200).
+  page-size: 10
+  # Values offered in the Product drop-down. Edit this list to match your products and restart the application.
+  # Leave the list empty (products: []) to make Product a free-text field instead.
+  # Records whose product was later removed from this list keep their value and remain editable.
+  products:
+    - SSP
+    - SEAS
+    - CCM
+    - CD
+    - DOC
+    - Other
+
+logging:
+  level:
+    com.kb.issues: INFO

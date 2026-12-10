@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Search')}"></head>
+<body>
+<header th:replace="~{layout :: nav}"></header>
+<main class="container">
+
+    <form class="search-form" method="get" th:action="@{/}">
+        <select id="product" name="product" aria-label="Product" title="Search in this product" onchange="this.form.submit()">
+            <option th:each="p : ${searchProducts}" th:value="${p}" th:text="${p}" th:selected="${p.equalsIgnoreCase(product)}">Other</option>
+        </select>
+        <input id="q" type="search" name="q" th:value="${q}" autofocus autocomplete="off"
+               placeholder="Search issues  (press / to focus)">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    <div class="flash success" th:if="${message}" th:text="${message}"></div>
+
+    <p class="summary" th:if="${searched}">
+        <span th:text="${pageInfo.total()}">0</span>
+        result(s) for <strong th:text="${q}">query</strong> in <strong th:text="${product}">Other</strong>
+        <span th:if="${pageInfo.total() gt 0}">
+            &middot; showing <span th:text="${pageInfo.from()}">1</span>&ndash;<span th:text="${pageInfo.to()}">20</span>
+        </span>
+    </p>
+    <p class="summary" th:unless="${searched}">
+        All <strong th:text="${product}">Other</strong> records (<span th:text="${pageInfo.total()}">0</span>), most recently updated first
+        <span th:if="${pageInfo.total() gt 0}">
+            &middot; showing <span th:text="${pageInfo.from()}">1</span>&ndash;<span th:text="${pageInfo.to()}">20</span>
+        </span>
+    </p>
+
+    <ul class="results" th:if="${!#lists.isEmpty(results)}">
+        <li th:each="r : ${results}">
+            <a class="result-card" th:href="@{/issues/{id}(id=${r.id()},q=${q})}">
+                <div class="result-head">
+                    <span class="badge" th:if="${r.product() != null}" th:utext="${r.productHtml()}">Product</span>
+                    <span class="badge badge-none" th:unless="${r.product() != null}">No product</span>
+                    <span class="date" th:text="${@fmt.date(r.createdDate())}">01 Jan 2026</span>
+                </div>
+                <h2 class="result-topic" th:utext="${r.topicHtml()}">Topic</h2>
+                <p class="snippet" th:utext="${r.snippetHtml()}">snippet</p>
+            </a>
+        </li>
+    </ul>
+
+    <nav class="pager" th:if="${pageInfo.totalPages() gt 1}" aria-label="Pages">
+        <a class="btn" th:if="${pageInfo.page() gt 1}"
+           th:href="@{/(q=${q},product=${product},page=${pageInfo.page() - 1})}">&laquo; Previous</a>
+        <span class="pager-info">
+            Page <strong th:text="${pageInfo.page()}">1</strong> of <span th:text="${pageInfo.totalPages()}">1</span>
+        </span>
+        <a class="btn" th:if="${pageInfo.page() lt pageInfo.totalPages()}"
+           th:href="@{/(q=${q},product=${product},page=${pageInfo.page() + 1})}">Next &raquo;</a>
+    </nav>
+
+    <div class="empty" th:if="${#lists.isEmpty(results)}">
+        <p th:if="${searched}">No matching records. Try fewer or different words.</p>
+        <p th:unless="${searched}">No records yet. <a th:href="@{/issues/new}">Create the first one.</a></p>
+    </div>
+</main>
+</body>
+</html>

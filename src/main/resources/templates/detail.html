@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${issue.topic})}"></head>
+<body>
+<header th:replace="~{layout :: nav}"></header>
+<main class="container">
+
+    <p class="back"><a th:href="@{/(q=${q})}">&larr; Back to results</a></p>
+
+    <div class="flash success" th:if="${message}" th:text="${message}"></div>
+
+    <article class="detail">
+        <div class="detail-head">
+            <h1 th:utext="${topicHtml}">Topic</h1>
+            <div class="actions">
+                <a class="btn" th:href="@{/issues/{id}/edit(id=${issue.id})}">Edit</a>
+                <form method="post" th:action="@{/issues/{id}/delete(id=${issue.id})}"
+                      onsubmit="return confirm('Delete this record permanently?');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+
+        <dl class="meta">
+            <dt>ID</dt>
+            <dd class="mono" th:text="${issue.id}">id</dd>
+            <dt>Product</dt>
+            <dd th:utext="${issue.product != null} ? ${productHtml} : '-'">Product</dd>
+            <dt>Created</dt>
+            <dd th:text="${@fmt.date(issue.createdDate)}">date</dd>
+            <dt>Updated</dt>
+            <dd th:text="${@fmt.date(issue.updatedDate)}">date</dd>
+        </dl>
+
+        <h2>Description</h2>
+        <div class="description" th:utext="${descriptionHtml}">description</div>
+
+        <h2>Attachments</h2>
+        <ul class="attachments" th:if="${!#lists.isEmpty(issue.attachments)}">
+            <li th:each="a : ${issue.attachments}">
+                <a th:href="@{/issues/{id}/attachments/{aid}(id=${issue.id},aid=${a.id()})}"
+                   th:text="${a.fileName()}">file.txt</a>
+                <span class="muted" th:text="'(' + ${@fmt.size(a.size())} + ')'">(1 KB)</span>
+            </li>
+        </ul>
+        <p class="muted" th:if="${#lists.isEmpty(issue.attachments)}">No attachments.</p>
+    </article>
+</main>
+</body>
+</html>

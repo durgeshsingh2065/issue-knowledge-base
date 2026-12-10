@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Error')}"></head>
+<body>
+<header th:replace="~{layout :: nav}"></header>
+<main class="container narrow">
+    <h1>Something went wrong <span class="muted" th:if="${status}" th:text="'(' + ${status} + ')'"></span></h1>
+    <p th:text="${message} ?: 'The requested page could not be shown.'">message</p>
+    <p><a class="btn" th:href="@{/}">Back to search</a></p>
+</main>
+</body>
+</html>

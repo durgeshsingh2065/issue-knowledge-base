@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - Issue Knowledge Base'">Issue Knowledge Base</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<header class="topbar" th:fragment="nav">
+    <a class="brand" th:href="@{/}">Issue Knowledge Base</a>
+    <nav>
+        <a th:href="@{/}">Search</a>
+        <a class="btn btn-primary" th:href="@{/issues/new}">+ New issue</a>
+    </nav>
+</header>
+</body>
+</html>
