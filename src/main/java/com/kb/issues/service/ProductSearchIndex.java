@@ -1,11 +1,5 @@
 package com.kb.issues.service;
 
-import com.kb.issues.model.Issue;
-import com.kb.issues.model.SearchPage;
-import com.kb.issues.model.SearchResult;
-import com.kb.issues.service.TextNormalizer.ParsedQuery;
-import org.springframework.web.util.HtmlUtils;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -13,15 +7,21 @@ import java.util.BitSet;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import org.springframework.web.util.HtmlUtils;
+
+import com.kb.issues.model.Issue;
+import com.kb.issues.model.SearchPage;
+import com.kb.issues.model.SearchResult;
+import com.kb.issues.service.TextNormalizer.ParsedQuery;
 
 /**
  * Generic, AI-like search over Topic and Description (Product is not searched), built to stay fast for 100k+ records.
@@ -49,6 +49,9 @@ class ProductSearchIndex {
     private static final double EXACT = 0.9;
     /** How many top candidates get the expensive re-scoring (phrase, proximity, ...). */
     private static final int RESCORE_TOP = 300;
+    /** From this many meaningful query terms on, records must cover a good share of what the best record covers. */
+    private static final int MIN_TERMS_FOR_COVERAGE = 3;
+    private static final double MIN_COVERAGE_RATIO = 0.6;
     /** Upper bound of records verified for the "spaced identifier" match (outofmemoryerror ~ Out of Memory Error). */
     private static final int MAX_SPACED_VERIFY = 20_000;
     private static final int[] NO_DOCS = new int[0];
@@ -363,10 +366,25 @@ class ProductSearchIndex {
         for (int d = 0; d < n; d++) {
             anyStrong |= strongMask[d];
         }
+        int[] effectiveMask = new int[n];
+        int bestCoverage = 0;
         for (int d = 0; d < n; d++) {
             // for a term that some record contains exactly (or by stem), looser partial/typo matches are noise
             int effective = (mask[d] & ~anyStrong) | strongMask[d];
             if (effective == 0 || !alive.get(d)) {
+                continue;
+            }
+            effectiveMask[d] = effective;
+            bestCoverage = Math.max(bestCoverage, Integer.bitCount(effective));
+        }
+        // Long queries (a pasted sentence/description) must match most of their terms like the best record does;
+        // otherwise every record sharing one common word ("build", "testing") would be listed.
+        int minCoverage = termCount >= MIN_TERMS_FOR_COVERAGE
+                ? Math.max(1, (int) Math.ceil(bestCoverage * MIN_COVERAGE_RATIO))
+                : 1;
+        for (int d = 0; d < n; d++) {
+            int effective = effectiveMask[d];
+            if (effective == 0 || Integer.bitCount(effective) < minCoverage) {
                 continue;
             }
             double base = baseScore(d, score[d], effective, termCount, nowMs);
